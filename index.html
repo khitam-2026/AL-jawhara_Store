@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر الجوهره للمجوهرات | ختام فضل الغولي</title>
+    <style>
+        :root { --gold: #b38e5d; --cream: #fffcf2; --dark: #4a3728; }
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--cream); color: var(--dark); overflow-x: hidden; padding-top: 100px; }
+
+        /* 1. الإعلان الثابت بالأعلى */
+        .announcement-bar {
+            background: linear-gradient(to right, #4a3728, #b38e5d);
+            color: white; padding: 10px 0; font-weight: bold; font-size: 14px;
+            position: fixed; top: 0; width: 100%; z-index: 3000; overflow: hidden; white-space: nowrap;
+        }
+        .announcement-text { display: inline-block; padding-right: 100%; animation: marquee 50s linear infinite; }
+        @keyframes marquee { 0% { transform: translate(100%, 0); } 100% { transform: translate(-100%, 0); } }
+
+        /* 2. شريط المهام (تسجيل الدخول والسلة) */
+        .header-actions {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 20px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: fixed; top: 38px; width: 100%; box-sizing: border-box; z-index: 2000; height: 60px;
+        }
+
+        /* 3. زر تسجيل الدخول والمشتريات */
+        .login-btn { background: var(--gold); color: white; border: none; padding: 8px 15px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .cart-nav { border: 2px solid var(--gold); color: var(--gold); padding: 8px 15px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+
+        /* 4. حاوية الأقسام الذكية */
+        .tabs-wrapper { display: flex; justify-content: center; width: 100%; margin: 20px 0; transition: 0.3s; }
+        .tabs { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 5px; }
+        
+        /* كود التثبيت في الوسط بين الأزرار */
+        .sticky-tabs {
+            position: fixed; top: 43px; left: 50%; transform: translateX(-50%);
+            z-index: 2500; margin: 0; width: auto;
+        }
+        .sticky-tabs .tab-item { padding: 5px 12px; font-size: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+        .tab-item { background: white; border: 1.5px solid var(--gold); padding: 8px 20px; border-radius: 25px; cursor: pointer; font-weight: bold; color: var(--gold); transition: 0.3s; }
+        .tab-item.active { background: var(--gold); color: white; }
+
+        /* باقي التصميم */
+        .hero { position: relative; width: 100%; height: 80vh; display: flex; justify-content: center; align-items: center; background: #eee; }
+        .hero-img { width: 100%; height: 100%; object-fit: cover; }
+        .shop-btn { position: absolute; bottom: 30px; background: var(--gold); color: white; padding: 12px 40px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 25px; padding: 20px; }
+        .card { background: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); padding: 15px; text-align: center; }
+        .card img { width: 100%; border-radius: 10px; margin-bottom: 10px; }
+        .price { color: var(--gold); font-weight: bold; font-size: 18px; margin-bottom: 10px; }
+        .add-btn { background: #fdfaf5; color: var(--gold); border: 1px solid var(--gold); width: 100%; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+        .cart-modal { display: none; position: fixed; top: 110px; left: 20px; width: 280px; background: white; border: 1px solid var(--gold); border-radius: 15px; padding: 15px; z-index: 4000; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .toast { visibility: hidden; min-width: 200px; background: var(--gold); color: white; text-align: center; border-radius: 50px; padding: 16px; position: fixed; z-index: 5000; bottom: 30px; left: 50%; transform: translateX(-50%); }
+        .toast.show { visibility: visible; animation: fadein 0.5s; }
+    </style>
+</head>
+<body>
+
+    <div class="announcement-bar">
+        <div class="announcement-text">✨ تخفيضات كبرى في متجر الجوهرة! خصم 20% بمناسبة الافتتاح | المبرمجة ختام فضل الغولي ✨ &nbsp;&nbsp;&nbsp;&nbsp; ✨ تخفيضات كبرى في متجر الجوهرة! خصم 20% بمناسبة الافتتاح | المبرمجة ختام فضل الغولي ✨</div>
+    </div>
+
+    <div class="header-actions">
+        <button class="login-btn" onclick="openLogin()">تسجيل الدخول</button>
+        <div class="cart-nav" onclick="toggleCart()">🛒 المشتريات: <span id="count">0</span></div>
+    </div>
+    
+    <div id="cartModal" class="cart-modal">
+        <h4 style="margin:0 0 10px 0; color:var(--gold); border-bottom:1px solid #eee; padding-bottom:5px;">سلة مشترياتكِ</h4>
+        <ul id="cartItemsList" style="list-style:none; padding:0; text-align:right; max-height:200px; overflow-y:auto;"></ul>
+        <div id="totalArea" style="margin-top:10px; font-weight:bold; display:none; border-top:1px solid #eee; padding-top:10px;">الإجمالي: <span id="totalPrice">0</span> ريال</div>
+        <button onclick="toggleCart()" style="width:100%; background:var(--gold); color:white; border:none; padding:8px; border-radius:8px; margin-top:10px; cursor:pointer;">إغلاق</button>
+    </div>
+
+    <div id="toast" class="toast">تمت الإضافة ✨</div>
+
+    <header class="hero">
+        <img src="./hero.png" class="hero-img" onerror="this.src='https://via.placeholder.com/1200x600?text=متجر+الجوهرة'">
+        <button class="shop-btn" onclick="document.getElementById('store').scrollIntoView({behavior:'smooth'})">ابدئي التسوق</button>
+    </header>
+
+    <section id="store">
+        <div id="tabs-wrapper" class="tabs-wrapper">
+            <div id="tabs-container" class="tabs">
+                <button class="tab-item active" onclick="load('t', 30, 'تاج')">التيجان</button>
+                <button class="tab-item" onclick="load('n', 17, 'سلسال')">السلوس</button>
+                <button class="tab-item" onclick="load('k', 14, 'خاتم')">الخواتم</button>
+                <button class="tab-item" onclick="load('e', 28, 'خروص')">الخروص</button>
+                <button class="tab-item" onclick="load('b', 32, 'أسوارة')">الأساور</button>
+            </div>
+        </div>
+        <div id="gallery" class="grid"></div>
+    </section>
+
+    <footer style="background: white; padding: 40px 20px; text-align: center; border-top: 3px solid var(--gold); margin-top: 50px;">
+        <h3>تواصلوا معنا (المبرمجة ختام الغولي)</h3>
+        <div style="display:flex; justify-content:center; gap:15px; margin:20px 0;">
+             <a href="tel:779409142" style="background:#8b6b4a; color:white; padding:10px 25px; border-radius:30px; text-decoration:none; font-weight:bold;">📞 إتصال</a>
+             <a href="https://wa.me/967779409142" style="background:#25d366; color:white; padding:10px 25px; border-radius:30px; text-decoration:none; font-weight:bold;">💬 واتساب</a>
+        </div>
+    </footer>
+
+    <script>
+        // 1. منطق تثبيت الأقسام عند النزول
+        const tabsWrapper = document.getElementById('tabs-wrapper');
+        const stickyThreshold = tabsWrapper.offsetTop;
+
+        window.onscroll = function() {
+            if (window.pageYOffset >= stickyThreshold - 60) {
+                tabsWrapper.classList.add('sticky-tabs');
+            } else {
+                tabsWrapper.classList.remove('sticky-tabs');
+            }
+        };
+
+        // 2. إدارة السلة وتجديد البيانات
+        let cart = [];
+        const dataMap = {
+            't': { names: ["تاج الملكة الملكي", "طوق لؤلؤ ناعم", "تاج الشمس"], prices: 150 },
+            'n': { names: ["سلسال ريتاج", "عقد اللؤلؤ"], prices: 100 },
+            'k': { names: ["خاتم سحر", "خاتم لورا"], prices: 50 },
+            'e': { names: ["خرص نرجس", "خرص لؤلؤ"], prices: 50 },
+            'b': { names: ["سوار لورين", "سوارة نجد"], prices: 70 }
+        };
+
+        function openLogin() {
+            let user = prompt("أهلاً بكِ، أدخلي اسمكِ للتسجيل:");
+            if(user) alert("مرحباً بكِ يا " + user + " في متجر الجوهرة!");
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cartModal');
+            modal.style.display = (modal.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            document.getElementById('count').innerText = cart.length;
+            updateCartUI();
+            const toast = document.getElementById("toast");
+            toast.innerText = "تمت إضافة " + name + " ✨";
+            toast.className = "toast show";
+            setTimeout(() => { toast.className = "toast"; }, 2000);
+        }
+
+        function updateCartUI() {
+            const list = document.getElementById('cartItemsList');
+            const totalArea = document.getElementById('totalArea');
+            if (cart.length === 0) { list.innerHTML = "السلة فارغة"; totalArea.style.display="none"; return; }
+            list.innerHTML = ""; let total = 0;
+            cart.forEach((item) => {
+                total += item.price;
+                list.innerHTML += `<li style="padding:5px 0; border-bottom:1px solid #eee; display:flex; justify-content:space-between; font-size:13px;"><span>${item.name}</span><span>${item.price} ريال</span></li>`;
+            });
+            totalArea.style.display = "block";
+            document.getElementById('totalPrice').innerText = total;
+        }
+
+        function load(prefix, total, categoryName) {
+            const gallery = document.getElementById('gallery');
+            gallery.innerHTML = "";
+            document.querySelectorAll('.tab-item').forEach(btn => btn.classList.remove('active'));
+            if(event) event.target.classList.add('active');
+
+            for(let i=1; i<=total; i++) {
+                let catData = dataMap[prefix] || { names: [], prices: 50 };
+                let name = catData.names[i-1] || `${categoryName} قطعة ${i}`;
+                let price = catData.prices;
+                gallery.innerHTML += `
+                <div class="card">
+                    <img src="./${prefix}${i}.jpg" onerror="this.src='https://via.placeholder.com/200x250?text=Jewelry'">
+                    <p style="font-weight:bold; margin:10px 0;">${name}</p>
+                    <p class="price">${price} ريال</p>
+                    <button class="add-btn" onclick="addToCart('${name}', ${price})">أضيفي للسلة</button>
+                </div>`;
+            }
+        }
+        window.onload = () => load('t', 30, 'تاج');
+    </script>
+</body>
+</html>
